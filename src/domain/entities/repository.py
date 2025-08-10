@@ -22,9 +22,16 @@ class Repository(BaseEntity):
         if not self.template_url:
             raise ValueError("Template URL cannot be empty")
 
+    def get_oid(self) -> str:
+        return self.oid
+
 
 @dataclass(eq=False)
 class RepositoryCreationResult(BaseEntity):
     success: bool
     repository_url: str | None = None
     error_message: str | None = None
+
+    def get_oid(self) -> str:
+        return self.oid
+

@@ -1,49 +1,47 @@
 import os
 from pathlib import Path
-from typing import Optional
+
 from github import Auth, Github
 
-
-class NoGithubApiToken(Exception):
-    """
-    Custom exception for missing GitHub API token
-    """
-    def __init__(self, message="GitHub API token not found"):
-        super().__init__(message)
+from src.infrastructure.exceptions.github import NoGithubApiTokenError
 
 
 def init_github_api_token(
-    token_var: Optional[str] = None,
-    token_path: Optional[Path] = None,
+        token_var: str | None = None,
+        token_path: Path | None = None,
 ) -> Auth:
     """
     Initialize GitHub Auth using a token from env var or file path.
+
+    :param token_var: Environment variable name for GitHub API token.
+    :param token_path: Path to the file containing GitHub API token.
     """
     token = None
 
-    # Try from environment variable
     if token_var:
         token = os.environ.get(token_var)
 
-    # Try from token path
     if not token and token_path:
         token_path = token_path.expanduser()
         if token_path.exists():
             token = token_path.read_text().strip()
 
-    # Raise error if token still not found
     if not token:
-        raise NoGithubApiToken
+        raise NoGithubApiTokenError
 
     return Auth.Token(token)
 
 
 def new_github_client(
-    api_token_env_var: Optional[str] = "GITHUB_API_TOKEN",
-    api_token_path: Optional[Path] = Path("~/.git/github_api_token"),
+    api_token_env_var: str | None = "GITHUB_API_TOKEN",
+    api_token_path: Path | None = Path("~/.git/github_api_token"),
 ) -> Github:
     """
     Return GitHub client authenticated via token from env var or file.
+
+    :param api_token_env_var: Environment variable name for GitHub API token.
+    :param api_token_path: Path to the file containing GitHub API token.
+    :return: Authenticated GitHub client.
     """
     auth = init_github_api_token(
         token_var=api_token_env_var,

@@ -1,4 +1,4 @@
-from abc import ABC
+from abc import ABC, abstractmethod
 from dataclasses import (
     dataclass,
     field,
@@ -23,3 +23,7 @@ class BaseEntity(ABC):
 
     def __eq__(self, __value: 'BaseEntity') -> bool:
         return self.oid == __value.oid
+
+    @abstractmethod
+    def get_oid(self) -> str:
+        ...

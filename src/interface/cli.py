@@ -1,6 +1,8 @@
-import click
-from importlib import import_module
 import os
+from collections.abc import Callable
+from importlib import import_module
+
+import click
 
 
 @click.group(invoke_without_command=True)
@@ -43,12 +45,18 @@ def mason_cli(ctx):
 
 commands_dir = os.path.join(os.path.dirname(__file__), 'commands')
 
-for filename in os.listdir(commands_dir):
-    if filename.endswith('.py') and not filename.startswith('__'):
-        module_name = f"mason_cli.src.interface.commands.{filename[:-3]}"
-        try:
-            module = import_module(module_name)
-            if hasattr(module, 'command'):
-                mason_cli.add_command(module.command)
-        except ImportError as e:
-            click.echo(f"Error importing command from {filename}: {e}", err=True)
+
+def load_commands(commands_dir: str, cli_group: Callable) -> None:
+    """Dynamically import and register commands from the commands directory."""
+    for filename in os.listdir(commands_dir):
+        if filename.endswith('.py') and not filename.startswith('__'):
+            module_name = f"mason_cli.src.interface.commands.{filename[:-3]}"
+            try:
+                module = import_module(module_name)
+                if hasattr(module, 'command'):
+                    cli_group.add_command(module.command)
+            except ImportError as e:
+                click.echo(f"Error importing command from {filename}: {e}", err=True)
+
+
+load_commands(commands_dir, mason_cli)
